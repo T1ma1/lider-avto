@@ -16,6 +16,8 @@ const CARS=[
   {id:'gac', noGas:true, name:'GAC S7', sub:'Кроссовер', price:8000, desc:'Новый полноприводный гибридный кроссовер — мощный, тихий и экономичный.', gear:'Автомат', spec:['1.5 л','340 л.с.','Гибрид','Полный'], photos:['gac-0','gac-01']},
   {id:'li6', noGas:true, name:'Li Auto L6', sub:'Кроссовер', price:10000, desc:'Премиальный гибридный кроссовер: полный привод, 408 л.с. и тихий электрический ход.', gear:'Автомат', spec:['1.5 л','408 л.с.','Гибрид','Полный'], photos:['li6-0']},
   {id:'lc200', noGas:true, name:'Toyota Land Cruiser 200', sub:'Внедорожник', price:null, desc:'Легендарный внедорожник для гор Дагестана, дальних поездок и большой компании.', gear:'Автомат', spec:['4.6 л','309 л.с.','Бензин','Полный'], photos:['lc200-0']},
+  // Rolls-Royce (28.11, от владельца: «Ролс Ройс, чёрный» + картинка). Модель и цену не назвали — spec нет, цена «по звонку».
+  {id:'rolls', noGas:true, name:'Rolls-Royce', sub:'Седан, чёрный', price:null, desc:'Чёрный представительский седан — для важных встреч и особых случаев.', gear:'Автомат', photos:['rolls-0']},
 ];
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=n=>n.toLocaleString('ru-RU');
@@ -65,7 +67,9 @@ function openSheet(car){
   const SI=['<path d="M4 10h2l1.5-2h6l1.5 2h3v2h1.5v3H18v2h-3l-1.5 1.5h-6L6 16H4z"/><path d="M9 5.5h4M11 5.5V8"/>','<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="m12 16 3.5-4"/>','<path d="M12 3.5s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0c0-4 5.5-10 5.5-10z"/>','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4v5.8M5.2 15.5l4.9-2.4M18.8 15.5l-4.9-2.4"/>'];
   const SL=['Двигатель','Мощность','Топливо','Привод'];
   document.getElementById('sheetDesc').innerHTML=car.desc+(car.gear?`<br><span>Коробка передач: ${car.gear.toLowerCase()}</span>`:'');
-  document.getElementById('sheetSpecs').innerHTML=car.spec.map((v,i)=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${SI[i]}</svg><span><small>${SL[i]}</small>${v}</span></li>`).join('');
+  const specs=document.getElementById('sheetSpecs');   // у машины без spec (модель не названа) строки характеристик нет
+  specs.style.display=car.spec?'':'none';
+  specs.innerHTML=(car.spec||[]).map((v,i)=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${SI[i]}</svg><span><small>${SL[i]}</small>${v}</span></li>`).join('');
   document.getElementById('sheetPriceP').innerHTML=car.price?`<b>${fmt(car.price)}</b> ₽ / сутки`:'<b>Цена — по звонку</b>';
   document.getElementById('sheetWa').href=`https://wa.me/${PHONE_WA}?text=${encodeURIComponent(`Здравствуйте! Хочу арендовать ${car.name}${car.price?` (${fmt(car.price)} ₽/сутки)`:''}.`)}`;
   lockScroll();
@@ -113,7 +117,7 @@ document.querySelectorAll('.ft').forEach(el=>el.addEventListener('pointermove',e
 
 // маршрут «Как арендовать»: линия между шагами заполняется при прокрутке, шаги загораются
 (()=>{
-  const ol=document.querySelector('.route'); if(!ol) return;
+  const ol=document.querySelector('ol.route'); if(!ol) return;   // именно список: класс route есть ещё у линии в иконке «Доставка»
   const steps=[...ol.querySelectorAll('.st')], nodes=steps.map(s=>s.querySelector('.st-node')), rail=ol.querySelector('.route-rail');
   let vert=false, a=0, z=0;
   const pos=n=>{let x=0,y=0,e=n;while(e&&e!==ol){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x:x+n.offsetWidth/2,y:y+n.offsetHeight/2}};
